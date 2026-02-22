@@ -166,19 +166,62 @@ npm install
 
 Ensure these files exist in the project root:
 
-| File | Size | Purpose |
-|------|------|---------|
-| `asag2024_all.csv` | ~2.1 MB | Full ASAG2024 dataset (15,190 rows) |
-| `textcnn_model.pth` | ~55 MB | Pre-trained model weights |
-| `cc.en.300.vec` | ~2.2 GB | Optional: FastText embeddings (not used in current implementation) |
+| File | Approx. Size | Purpose |
+|------|--------------:|---------|
+| `asag2024_all.csv` | ~2.1 MB | Full ASAG2024 dataset (15,190 rows). NOT included in the GitHub repo — download below.
+| `textcnn_model.pth` | ~55 MB | Pre-trained model weights. NOT included in the GitHub repo — either train locally or download the weights if provided separately.
+| `cc.en.300.vec` | ~2.2 GB | FastText pretrained embeddings (optional). Very large; not included in the repository.
 
-**Data files location:**
+**Important — large files and repo contents**
+
+- The GitHub repository contains source code, the frontend, and small helper files only. Large binary and dataset files (listed above) are not bundled in the repository to keep the repo small and fast to clone. If you cloned a minimal/clean copy from GitHub you will need to download these files separately before running the project.
+
+**Where to get the files**
+
+- `asag2024_all.csv`: download from the HuggingFace dataset page: https://huggingface.co/datasets/Meyerger/ASAG2024 or export the CSV using the `datasets` library.
+- `cc.en.300.vec`: download the FastText English vectors from https://fasttext.cc/docs/en/english-vectors.html (look for "English (cc.en.300.vec.gz)").
+- `textcnn_model.pth`: either (a) train locally using `asag_cnn_pipeline.py` (see "Train the model" below), or (b) download the model weights if they are provided to you separately (for example via a release asset, shared drive, or direct URL).
+
+**Download examples**
+
+Using `wget` / `curl` (example for embeddings):
+
+```powershell
+cd c:\Users\fsmith\Documents\cnn_project
+#wget example (Linux/macOS):
+wget https://dl.fbaipublicfiles.com/fasttext/vectors-crawl/cc.en.300.vec.gz
+# or curl:
+curl -L -o cc.en.300.vec.gz https://dl.fbaipublicfiles.com/fasttext/vectors-crawl/cc.en.300.vec.gz
+gunzip cc.en.300.vec.gz
 ```
-c:\Users\fsmith\Documents\cnn_project\
-├── asag2024_all.csv         ✓ Required
-├── textcnn_model.pth        ✓ Required
-└── cc.en.300.vec            ○ Optional
+
+Using HuggingFace `datasets` to produce `asag2024_all.csv`:
+
+```python
+from datasets import load_dataset
+ds = load_dataset('Meyerger/ASAG2024')
+df = ds['train'].to_pandas()
+df.to_csv('asag2024_all.csv', index=False)
 ```
+
+**If you need these files tracked in Git**
+
+- Use Git LFS to track large files instead of committing them directly. Example:
+
+```powershell
+cd c:\Users\fsmith\Documents\cnn_project
+git lfs install
+git lfs track "*.pth"
+git lfs track "*.vec"
+git add .gitattributes
+git add textcnn_model.pth cc.en.300.vec
+git commit -m "Add model and embeddings via LFS"
+git push origin main
+```
+
+Note: pushing large files still depends on network stability and your Git host's LFS quotas.
+
+### Step 5 (Optional): Export test set
 
 ### Step 5 (Optional): Export test set
 
